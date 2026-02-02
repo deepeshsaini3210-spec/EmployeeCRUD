@@ -44,14 +44,14 @@ import static org.mockito.Mockito.*;
         request.setAddress("Indore");
 
         savedEmployee = EmployeeModel.builder()
-                .Id(1L)
-                .Emp_Id("EMP_002")
+                .id(1L)
+                .empId("EMP_002")
                 .name("Deepesh")
-                .Gender(GenderType.MALE)
+                .gender(GenderType.MALE)
                 .email("deepesh@gmail.com")
                 .salary(30000.0)
                 .contact("9999999999")
-                .Address("Indore")
+                .address("Indore")
                 .build();
     }
 
@@ -65,9 +65,9 @@ import static org.mockito.Mockito.*;
         when(employeeRepository.save(any(EmployeeModel.class)))
                 .thenReturn(savedEmployee);
 
-        EmployeeResponse response = employeeService.CreateEmployee(request);
+        EmployeeResponse response = employeeService.createEmployee(request);
 
-        assertEquals("EMP_002", response.getEmp_Id());
+        assertEquals("EMP_002", response.getEmpId());
     }
 
     @Test
@@ -75,17 +75,17 @@ import static org.mockito.Mockito.*;
 
         List<EmployeeModel> employeeList = List.of(
                 EmployeeModel.builder()
-                        .Id(1L)
-                        .Emp_Id("EMP_001")
+                        .id(1L)
+                        .empId("EMP_001")
                         .name("Deepesh")
-                        .Gender(GenderType.MALE)
+                        .gender(GenderType.MALE)
                         .build(),
 
                 EmployeeModel.builder()
-                        .Id(2L)
-                        .Emp_Id("EMP_002")
+                        .id(2L)
+                        .empId("EMP_002")
                         .name("Rahul")
-                        .Gender(GenderType.MALE)
+                        .gender(GenderType.MALE)
                         .build()
         );
 
@@ -95,7 +95,7 @@ import static org.mockito.Mockito.*;
 
         assertNotNull(result);
         assertEquals(2, result.size());
-        assertEquals("EMP_001", result.get(0).getEmp_Id());
+        assertEquals("EMP_001", result.get(0).getEmpId());
 
         verify(employeeRepository, times(1)).findAll();
     }
@@ -104,9 +104,9 @@ import static org.mockito.Mockito.*;
         long EMP_Id=1L;
         when(employeeRepository.findById(EMP_Id)).thenReturn(Optional.of(savedEmployee));
 
-        EmployeeModel response =employeeService.getEmployeeById(EMP_Id);
+        EmployeeModel response = employeeService.getEmployeeById(EMP_Id);
         assertNotNull(response);
-        assertEquals(1,response.getId());
+        assertEquals(1L, response.getId());
         verify(employeeRepository,times(1)).findById(EMP_Id);
     }
 
@@ -133,7 +133,7 @@ import static org.mockito.Mockito.*;
         existing.setGender(GenderType.MALE);
         existing.setContact("9243046599");
         existing.setAddress("86 Balajang Mandsaur (M.P)");
-        existing.setEmp_Id("EMP_002");
+        existing.setEmpId("EMP_002");
 
         EmployeeRequest updateRequest = new EmployeeRequest();
         updateRequest.setName("New Name");
@@ -149,7 +149,7 @@ import static org.mockito.Mockito.*;
         savedEmployee.setGender(GenderType.MALE);
         savedEmployee.setContact("9243046599");
         savedEmployee.setAddress("86 Balajang Mandsaur (M.P)");
-        savedEmployee.setEmp_Id("EMP_002");
+        savedEmployee.setEmpId("EMP_002");
 
         when(employeeRepository.findById(empId))
                 .thenReturn(Optional.of(existing));

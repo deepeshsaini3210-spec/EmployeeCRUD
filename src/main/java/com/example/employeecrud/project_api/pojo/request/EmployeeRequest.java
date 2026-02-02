@@ -9,10 +9,10 @@ import lombok.RequiredArgsConstructor;
 public class EmployeeRequest {
     private Double salary;
     private String name;
-    private String email ;
+    private String email;
     private String contact;
-    private GenderType Gender;
-    private String Address;
+    private GenderType gender;
+    private String address;
 
 
 }

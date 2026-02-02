@@ -4,71 +4,74 @@ import com.example.employeecrud.project_api.pojo.request.EmployeeRequest;
 import com.example.employeecrud.project_api.pojo.response.EmployeeResponse;
 import com.example.employeecrud.project_service.entity.EmployeeModel;
 import com.example.employeecrud.project_service.repository.EmployeeRepository;
+
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class EmployeeService implements com.example.employeecrud.project_api.service.EmployeeService {
 
+    private EntityManager entityManager;
 
-    private EmployeeRepository employeeRepository;
+    private static final String EMP_ID_PREFIX = "EMP_";
+    private static final String DEFAULT_EMP_ID = "EMP_001";
 
-    public EmployeeService(EmployeeRepository employeeRepository){
-        this.employeeRepository=employeeRepository;
-    }
+    private final EmployeeRepository employeeRepository;
 
-
-    public static int AddTwoNumber(int a, int b){
-        int result =a+b;
-        return result ;
+    public EmployeeService(EmployeeRepository employeeRepository) {
+        this.employeeRepository = employeeRepository;
     }
 
     @Override
-    public EmployeeResponse CreateEmployee(EmployeeRequest Employee) {
-
-        String Emp_ID=findLastEmpId();
-        EmployeeModel emp=EmployeeModel.builder()
-                .contact(Employee.getContact())
-                .Emp_Id(Emp_ID)
-                .name(Employee.getName())
-                .Gender(Employee.getGender())
-                .Address(Employee.getAddress())
-                .email(Employee.getEmail())
-                .salary(Employee.getSalary())
+    public EmployeeResponse createEmployee(EmployeeRequest employeeRequest) {
+        String empId = findLastEmpId();
+        EmployeeModel emp = EmployeeModel.builder()
+                .contact(employeeRequest.getContact())
+                .empId(empId)
+                .name(employeeRequest.getName())
+                .gender(employeeRequest.getGender())
+                .address(employeeRequest.getAddress())
+                .email(employeeRequest.getEmail())
+                .salary(employeeRequest.getSalary())
                 .build();
 
-        EmployeeModel result=employeeRepository.save(emp);
-
-        return MaptoResponse(result);
+                String SQL = """
+                    INSERT INTO Employee (emp_id, name, email, gender, salary)
+                    VALUES (:emp_id, :name, :email, :gender, :salary)
+                    """;
+                    
+        EmployeeModel result = employeeRepository.save(emp);
+        return mapToResponse(result);
     }
 
     private String findLastEmpId() {
-
-        String Emp_Id=employeeRepository.findLastEmpId();
-
-        if(Emp_Id==null){
-            return "EMP_001";
+        String lastEmpId = employeeRepository.findLastEmpId();
+        if (lastEmpId == null) {
+            return DEFAULT_EMP_ID;
         }
-        int LastNumber =Integer.parseInt(Emp_Id.split("_")[1]);
-        int newNumew=LastNumber+1;
-        return String.format("EMP_%03d",newNumew);
+        int lastNumber = Integer.parseInt(lastEmpId.split("_")[1]);
+        int newNumber = lastNumber + 1;
+        return String.format("%s%03d", EMP_ID_PREFIX, newNumber);
     }
 
-    private EmployeeResponse MaptoResponse(EmployeeModel result) {
-        EmployeeResponse res=new EmployeeResponse();
+    private EmployeeResponse mapToResponse(EmployeeModel result) {
+        EmployeeResponse res = new EmployeeResponse();
         res.setId(result.getId());
         res.setSalary(result.getSalary());
         res.setGender(result.getGender());
         res.setName(result.getName());
-        res.setEmp_Id(result.getEmp_Id());
+        res.setEmpId(result.getEmpId());
         res.setEmail(result.getEmail());
         res.setContact(result.getContact());
         res.setAddress(result.getAddress());
         res.setCreateAt(result.getCreateAt());
         res.setUpdateAt(result.getUpdateAt());
-
         return res;
     }
 
@@ -78,26 +81,23 @@ public class EmployeeService implements com.example.employeecrud.project_api.ser
     }
 
     @Override
-    public EmployeeModel getEmployeeById(Long Id) {
-       return employeeRepository.findById(Id).orElseThrow(()->{
-           return new EntityNotFoundException("id not Found"+Id);
-       });
+    public EmployeeModel getEmployeeById(Long id) {
+        return employeeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Employee not found for id: %s", id)));
     }
 
-
-
     @Override
-    public String deleteEmployee(Long Id) {
-        employeeRepository.findById(Id).orElseThrow(()->{
-            return new EntityNotFoundException("id not Found"+Id);});
-        employeeRepository.deleteById(Id);
+    public String deleteEmployee(Long id) {
+        employeeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Employee not found for id: %s", id)));
+        employeeRepository.deleteById(id);
         return "delete Successfully ";
     }
 
+    @Override
     public EmployeeResponse updateEmployee(Long id, EmployeeRequest employeeData) {
-        EmployeeModel emp;
-        emp = employeeRepository.findById(id).orElseThrow(()->{
-            return new EntityNotFoundException("id not Found"+id);});
+        EmployeeModel emp = employeeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Employee not found for id: %s", id)));
 
         emp.setGender(employeeData.getGender());
         emp.setEmail(employeeData.getEmail());
@@ -106,10 +106,7 @@ public class EmployeeService implements com.example.employeecrud.project_api.ser
         emp.setContact(employeeData.getContact());
         emp.setSalary(employeeData.getSalary());
 
-        EmployeeModel data= employeeRepository.save(emp);
-
-        return MaptoResponse(data);
-
-}
-
+        EmployeeModel data = employeeRepository.save(emp);
+        return mapToResponse(data);
+    }
 }

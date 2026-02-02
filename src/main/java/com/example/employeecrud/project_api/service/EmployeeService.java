@@ -8,9 +8,9 @@ import com.example.employeecrud.project_service.entity.EmployeeModel;
 import java.util.List;
 
 public interface EmployeeService {
-    public EmployeeResponse CreateEmployee(EmployeeRequest employee);
-    public List<EmployeeModel> getEmployee();
-    public Object getEmployeeById(Long id);
-    public EmployeeResponse updateEmployee(Long id , EmployeeRequest employeeRequest);
-    public String deleteEmployee(Long id );
+    EmployeeResponse createEmployee(EmployeeRequest employee);
+    List<EmployeeModel> getEmployee();
+    EmployeeModel getEmployeeById(Long id);
+    EmployeeResponse updateEmployee(Long id, EmployeeRequest employeeRequest);
+    String deleteEmployee(Long id);
 }

@@ -21,7 +21,7 @@ public class EmployeeControllerImpl implements EmployeeController {
 
     @Override
     public ResponseEntity<EmployeeResponse> createEmployee(EmployeeRequest employeeRequest) {
-        return ResponseEntity.ok(employeeService.CreateEmployee(employeeRequest));
+        return ResponseEntity.ok(employeeService.createEmployee(employeeRequest));
     }
 
     @Override

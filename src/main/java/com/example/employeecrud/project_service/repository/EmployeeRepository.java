@@ -8,6 +8,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface EmployeeRepository extends JpaRepository<EmployeeModel,Long> {
 
-    @Query(value = "SELECT emp_id FROM employee ORDER BY id DESC LIMIT 1", nativeQuery = true)
+    @Query(value = "SELECT emp_id FROM Employee ORDER BY id DESC LIMIT 1", nativeQuery = true)
     String findLastEmpId();
 }

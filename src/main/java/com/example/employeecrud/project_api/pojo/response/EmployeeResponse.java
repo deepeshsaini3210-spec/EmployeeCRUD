@@ -9,14 +9,14 @@ import java.time.LocalDateTime;
 @Data
 @RequiredArgsConstructor
 public class EmployeeResponse {
-    private Long Id ;
-    private String Emp_Id;
+    private Long id;
+    private String empId;
     private Double salary;
     private String name;
-    private String email ;
-    private GenderType Gender;
+    private String email;
+    private GenderType gender;
     private String contact;
-    private String Address;
+    private String address;
     private LocalDateTime createAt;
     private LocalDateTime updateAt;
 }
